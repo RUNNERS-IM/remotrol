@@ -120,7 +120,6 @@
   "session.key.spotlight": "Spotlight",
   "session.key.forceQuit": "강제 종료 창",
   "session.key.lock": "화면 잠그기",
-  "session.key.screenshot": "화면 일부 찍기",
   "session.typeText": "글자 붙여 보내기",
   "session.typeTextNote": "긴 글을 한 번에 보냅니다. 그 컴퓨터에서 글을 넣을 칸을 먼저 눌러 두세요.",
   "session.pin": "막대 고정",

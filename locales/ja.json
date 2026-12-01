@@ -120,7 +120,6 @@
   "session.key.spotlight": "Spotlight",
   "session.key.forceQuit": "強制終了ウインドウ",
   "session.key.lock": "画面をロック",
-  "session.key.screenshot": "画面の一部を撮る",
   "session.typeText": "テキストを貼り付けて送る",
   "session.typeTextNote": "長い文章を一度に送ります。先に相手のコンピュータで入力欄をクリックしてください。",
   "session.pin": "バーを固定",

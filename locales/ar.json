@@ -133,7 +133,6 @@
   "session.key.spotlight": "Spotlight",
   "session.key.forceQuit": "نافذة فرض الإنهاء",
   "session.key.lock": "قفل الشاشة",
-  "session.key.screenshot": "التقاط جزء من الشاشة",
   "session.typeText": "لصق نص",
   "session.typeTextNote": "يرسل نصًا طويلًا دفعة واحدة. انقر أولًا على الحقل في ذلك الحاسوب.",
   "session.pin": "تثبيت الشريط",
