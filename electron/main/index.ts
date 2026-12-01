@@ -2,13 +2,13 @@
 // viewed), a panel under it listing the other computers, the Remote window that shows every office computer and one
 // computer's screens with clicks and typing, and Settings for everything about this Mac.
 import * as Sentry from "@sentry/electron/main";
-import { app, BrowserWindow, clipboard, ipcMain, Menu, nativeTheme, screen, shell, type Tray } from "electron";
+import { app, BrowserWindow, clipboard, ipcMain, Menu, nativeTheme, screen, session, shell, type Tray } from "electron";
 import { writeFileSync } from "node:fs";
 import { hostname, uptime, userInfo } from "node:os";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import type { Allow, Input, PermissionKind, PressAt, SettingsTab } from "../preload/api";
-import { startClaude } from "./claude";
+import { claudeState, removeClaudeApp, startClaude } from "./claude";
 import * as input from "./input";
 import * as keepAlive from "./keepAlive";
 import * as link from "./link";
@@ -288,10 +288,13 @@ function registerIpc(): void {
     link.resetPassword(String(email), String(code), String(password)),
   );
   ipcMain.handle("remote:signOut", () => link.signOut());
+  ipcMain.handle("remote:setNickname", (_event, name: unknown) => link.setNickname(String(name ?? "")));
   ipcMain.handle("remote:setAllow", (_event, what: Allow, on: boolean) => {
     if (what === "allowViewing") link.setAllow(what, Boolean(on));
     return link.current();
   });
+  ipcMain.handle("remote:claudeState", () => claudeState());
+  ipcMain.handle("remote:removeClaudeApp", (_event, id: unknown) => removeClaudeApp(String(id)));
   ipcMain.handle("remote:disconnect", () => {
     link.disconnect();
     return link.current();
@@ -413,6 +416,10 @@ function debugHooks(): void {
 function start(): void {
   // Why: Remote lives in the tray only, so it should not take a Dock slot on macOS.
   app.dock?.hide();
+  // Why: no Remotrol window needs the location, and Electron allows every page request by default (user, 2026-11-27:
+  // remove permissions that are not needed). Media stays allowed: the screen is sent through getUserMedia.
+  session.defaultSession.setPermissionRequestHandler((_contents, permission, done) => done(permission !== "geolocation"));
+  session.defaultSession.setPermissionCheckHandler((_contents, permission) => permission !== "geolocation");
   registerIpc();
   login.applyDefault();
   keepAlive.start();
