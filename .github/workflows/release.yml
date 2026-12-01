@@ -12,7 +12,7 @@
 # 결과를 실행 기록 첨부로만 남긴다. 아무에게도 배포되지 않으니 빌드 시험에 쓴다.
 #
 # 빌드 단계는 build.yml 에 있다. Mac 판은 GitHub Mac(macos-15)에서 먼저 만들고, 그 작업이 취소 · 실패하면
-# 사무실 맥 스튜디오(m2-ultra-sun-1)가 같은 출시 안에서 이어서 만든다. publish 는 성공한 쪽 Mac 판을 올린다.
+# 스튜디오에서 먼저 만들며, 실패하면 공개 저장소인 동안 GitHub Mac에서 다시 만든다.
 name: Release
 
 on:
@@ -25,7 +25,7 @@ on:
         type: boolean
         default: false
       skip_github_mac:
-        description: "GitHub Mac 작업을 건너뛰어 맥 스튜디오 대체 경로를 시험하기"
+        description: "스튜디오에서 실패해도 GitHub Mac 대체 작업을 하지 않기"
         type: boolean
         default: false
 
@@ -43,7 +43,7 @@ jobs:
   version:
     # 버전 올림 커밋이 다시 이 워크플로를 부르지 않게 막는다
     if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, studio]
     outputs:
       version: ${{ steps.bump.outputs.version || steps.current.outputs.version }}
       sha: ${{ steps.bump.outputs.sha || github.sha }}
@@ -101,12 +101,22 @@ jobs:
       version: ${{ needs.version.outputs.version }}
       sha: ${{ needs.version.outputs.sha }}
 
-  # Mac 판은 먼저 GitHub 의 Apple 칩 Mac(macos-15)에서 만든다. GitHub 호스팅 macos-26 은 2026-10-31 새벽 Split 출시 때
-  # 대기열에서 16분 만에 두 번 취소돼서 자리가 많은 macos-15 를 쓴다. 그래도 2026-11-12 새벽 Split 출시 때 자리가 없어
-  # 네 번 취소됐다.
-  build-mac:
+  # Mac 판은 스튜디오에서 먼저 만든다.
+  build-mac-studio:
     needs: version
-    if: ${{ !inputs.skip_github_mac }}
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+    with:
+      os: macos
+      runner: '["self-hosted", "studio"]'
+      builder: --mac
+      version: ${{ needs.version.outputs.version }}
+      sha: ${{ needs.version.outputs.sha }}
+
+  # 비공개 전환 뒤에는 GitHub Mac 대체 작업을 없앤다.
+  build-mac:
+    needs: [version, build-mac-studio]
+    if: ${{ !cancelled() && needs.version.result == 'success' && needs.build-mac-studio.result != 'success' && !inputs.skip_github_mac }}
     uses: ./.github/workflows/build.yml
     secrets: inherit
     with:
@@ -116,30 +126,19 @@ jobs:
       version: ${{ needs.version.outputs.version }}
       sha: ${{ needs.version.outputs.sha }}
 
-  # GitHub Mac 작업이 취소 · 실패하면(시험에서 건너뛰어도) 같은 출시 안에서 사무실 맥 스튜디오가 이어서 만든다
-  # (2026-11-12 결정 「Mac 판은 GitHub 기계 먼저, 못 받으면 맥 스튜디오에서」). 서명 키체인은 끝나면 지우고,
-  # 남아 있으면 이 작업을 실패로 끝낸다(build.yml 맨 끝 단계).
-  build-mac-studio:
-    needs: [version, build-mac]
-    if: ${{ !cancelled() && needs.version.result == 'success' && needs.build-mac.result != 'success' }}
-    uses: ./.github/workflows/build.yml
-    secrets: inherit
-    with:
-      os: macos
-      runner: '["self-hosted", "macOS", "ARM64", "m2-ultra-sun-1"]'
-      builder: --mac
-      version: ${{ needs.version.outputs.version }}
-      sha: ${{ needs.version.outputs.sha }}
-
   publish:
     needs: [version, build, build-mac, build-mac-studio]
-    # 둘 중 성공한 Mac 판으로 올린다. 맥 스튜디오 작업은 GitHub Mac 이 성공하면 건너뛰어진다.
+    # 스튜디오에서 만든 판을 올린다. 스튜디오에서 실패하면 GitHub Mac에서 만든 판을 올린다.
     if: >-
       !cancelled() && needs.version.result == 'success' && needs.build.result == 'success' &&
       (needs.build-mac.result == 'success' || needs.build-mac-studio.result == 'success') &&
       (github.event_name == 'push' || inputs.publish)
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, studio]
+    permissions:
+      contents: write
+      id-token: write
     env:
+      DOWNLOAD_CF_ID: ${{ vars.DOWNLOAD_CF_ID }}
       VERSION: ${{ needs.version.outputs.version }}
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -158,8 +157,20 @@ jobs:
         with:
           ref: ${{ needs.version.outputs.sha }}
           path: repo
-          sparse-checkout: RELEASE_NOTES.md
+          sparse-checkout: |
+            RELEASE_NOTES.md
+            scripts/publish-downloads.rb
           sparse-checkout-cone-mode: false
+
+      - name: 다운로드 출시 역할 받기
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::844295612372:role/github-actions-app-release-remote
+          aws-region: ap-northeast-2
+          retry-max-attempts: 3
+
+      - name: 판별 파일 확인 후 업데이트 목록 올리기
+        run: /usr/bin/ruby repo/scripts/publish-downloads.rb remote "$VERSION" files
 
       - name: Publish the GitHub release
         run: |
