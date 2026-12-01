@@ -4,12 +4,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
-import { readDrawStroke, requireWatchedDisplay } from "../shared/draw-stroke.ts";
-import { sendDrawStroke } from "./draw-socket.ts";
+import { readDrawStroke, requireWatchedDisplay } from "../electron/shared/draw-stroke.ts";
+import { sendDrawStroke } from "../electron/main/draw-socket.ts";
 
 const stroke = { strokeId: "test-stroke", seq: 0, display: 24, color: "#ff3b30", width: 4, done: false, points: [[0.2, 0.8]] };
 
-test("validates range, quantity, color and the actual watched display", () => {
+test("좌표 범위와 개수, 색, 실제로 보는 화면을 검사한다", () => {
   const packet = readDrawStroke(stroke);
   requireWatchedDisplay(packet, new Set([24]));
   assert.throws(() => requireWatchedDisplay(packet, new Set()), /display/);
@@ -20,7 +20,7 @@ test("validates range, quantity, color and the actual watched display", () => {
   assert.deepEqual(readDrawStroke({ ...stroke, seq: 1, done: true, points: [] }).points, []);
 });
 
-test("reports a missing Draw and sends a completion only to the local socket", async () => {
+test("Draw가 꺼진 경우를 알리고 이 컴퓨터의 소켓에만 종료를 보낸다", async () => {
   const folder = await mkdtemp(join(tmpdir(), "remote-draw-"));
   const path = join(folder, "draw.sock");
   try {
