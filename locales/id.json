@@ -146,6 +146,7 @@
   "panel.hidden": "Tersembunyi dari komputer lain",
   "panel.signedOut": "Terlihat setelah masuk",
   "thisMac.allowHint": "Jika aktif, komputer dan ponsel dengan akun RUNNERS yang sama dapat melihat layar ini dan mengekliknya.",
+  "thisMac.allowHintMac": "Jika aktif, perangkat dengan akun RUNNERS yang sama dapat melihat dan mengeklik layar ini. Jika Draw berjalan di Mac ini, Anda juga dapat menggambar di layar dari ponsel.",
   "thisMac.allowHintUnsupported": "Di sistem operasi ini, layar ini belum bisa ditampilkan ke komputer lain.",
   "thisMac.nobody": "Tidak ada komputer yang melihat saat ini",
   "permission.openSettings": "Buka Pengaturan Sistem",

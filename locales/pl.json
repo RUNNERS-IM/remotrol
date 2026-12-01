@@ -154,6 +154,7 @@
   "panel.hidden": "Ukryty przed innymi komputerami",
   "panel.signedOut": "Widoczny po zalogowaniu",
   "thisMac.allowHint": "Gdy włączone, komputery i telefony z tego samego konta RUNNERS mogą widzieć ten ekran i klikać w nim.",
+  "thisMac.allowHintMac": "Po włączeniu urządzenia z tego samego konta RUNNERS mogą wyświetlać ten ekran i klikać. Jeśli Draw działa na tym Macu, można też rysować na ekranie za pomocą telefonu.",
   "thisMac.allowHintUnsupported": "W tym systemie operacyjnym nie można jeszcze pokazywać tego ekranu innym komputerom.",
   "thisMac.nobody": "Żaden komputer teraz nie ogląda",
   "permission.openSettings": "Otwórz Ustawienia systemowe",

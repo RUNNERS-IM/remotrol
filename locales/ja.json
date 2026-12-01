@@ -146,6 +146,7 @@
   "panel.hidden": "ほかのコンピュータに非表示",
   "panel.signedOut": "ログインすると表示",
   "thisMac.allowHint": "オンにすると、同じ RUNNERS アカウントのコンピュータとスマートフォンがこの画面を見てクリックできます。",
+  "thisMac.allowHintMac": "オンにすると、同じRUNNERSアカウントの端末で画面を表示してクリックできます。このMacでDrawが起動中なら、スマートフォンから画面に描画することもできます。",
   "thisMac.allowHintUnsupported": "このOSでは、この画面をほかのコンピュータにまだ表示できません。",
   "thisMac.nobody": "いま見ているコンピュータはありません",
   "permission.openSettings": "システム設定を開く",

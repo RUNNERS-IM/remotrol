@@ -148,6 +148,7 @@
   "panel.hidden": "Für andere Computer verborgen",
   "panel.signedOut": "Nach der Anmeldung sichtbar",
   "thisMac.allowHint": "Wenn aktiviert, können Computer und Telefone mit demselben RUNNERS-Konto diesen Bildschirm sehen und darauf klicken.",
+  "thisMac.allowHintMac": "Wenn aktiviert, können Geräte mit demselben RUNNERS-Konto diesen Bildschirm sehen und darauf klicken. Wenn Draw auf diesem Mac läuft, kannst du vom Handy aus auf dem Bildschirm zeichnen.",
   "thisMac.allowHintUnsupported": "Auf diesem Betriebssystem kann dieser Bildschirm anderen Computern noch nicht gezeigt werden.",
   "thisMac.nobody": "Derzeit sieht kein Computer zu",
   "permission.openSettings": "Systemeinstellungen öffnen",

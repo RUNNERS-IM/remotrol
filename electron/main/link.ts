@@ -22,6 +22,8 @@ import * as screens from "./screens";
 import * as relay from "./relay";
 import { readSettings, writeSettings } from "./settings";
 import * as status from "./status";
+import { readDrawStroke } from "../shared/draw-stroke";
+import { sendDrawStroke } from "./draw-socket";
 
 const DEV = !app.isPackaged;
 const LOG_KEEP = 200;
@@ -209,15 +211,36 @@ async function sourceFor(display: number): Promise<string> {
   return source.id;
 }
 
+function forwardToDraw(connectionId: unknown, stroke: ReturnType<typeof readDrawStroke>): Promise<string> {
+  if (process.platform !== "darwin") throw new Error("unsupported");
+  if (typeof connectionId !== "string" || !/^[a-f0-9-]{36}$/.test(connectionId)) {
+    throw new Error("invalidStroke");
+  }
+  return sendDrawStroke(join(app.getPath("appData"), "Draw", "draw.sock"), connectionId, stroke);
+}
+
 /** One question from another device. Throws a short code the asking side turns into text: forbidden, off, control,
  *  accessibility, unsupported, permission, display, or a message. */
 async function hostRequest(peerId: string, method: string, params: Record<string, unknown>): Promise<unknown> {
+  if (method === "finishDrawStroke") {
+    const stroke = readDrawStroke(params.stroke);
+    if (!stroke.done || stroke.points.length) throw new Error("invalidStroke");
+    return forwardToDraw(params.connectionId, stroke);
+  }
   const peer = relay.device(peerId);
   if (!peer) throw new Error("forbidden");
   const settings = readSettings();
   const now = status.current();
 
   if (method === "info") return info();
+  if (method === "drawStroke") {
+    if (!settings.allowViewing) {
+      note(peer.name, "refused", byOf(peer, params));
+      throw new Error("off");
+    }
+    if (peer.role !== "viewer") throw new Error("unsupported");
+    return forwardToDraw(params.connectionId, readDrawStroke(params.stroke));
+  }
   const by = byOf(peer, params);
   if (!settings.allowViewing) {
     if (method === "frame" || method === "watch" || method === "input") note(peer.name, "refused", by);
@@ -433,9 +456,12 @@ export function startConnection(contents: () => WebContents | null): void {
       saveLog();
     }
   });
-  ipcMain.handle("remote:hostRequest", async (_event, peerId: string, method: string, params: Record<string, unknown>) =>
-    hostRequest(String(peerId), String(method), params ?? {}),
-  );
+  ipcMain.handle("remote:hostRequest", async (event, peerId: string, method: string, params: Record<string, unknown>) => {
+    if ((method === "drawStroke" || method === "finishDrawStroke") && event.sender !== page()) {
+      throw new Error("forbidden");
+    }
+    return hostRequest(String(peerId), String(method), params ?? {});
+  });
   ipcMain.on("remote:sendSignal", (_event, to: string, payload: Record<string, unknown>) => {
     // Why: only devices the relay listed for this account are signalled, and only an offer, answer or candidate.
     if (!relay.device(String(to))) return;

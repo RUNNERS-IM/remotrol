@@ -1,3 +1,4 @@
+import { readDrawStroke, requireWatchedDisplay, type DrawStroke } from "../electron/shared/draw-stroke";
 // The WebRTC connections (2026-11-03 decision: Remote sends screens as WebRTC video). They live in the Remote window's
 // page, which Remote makes at launch and only hides, so this computer can be seen while the window is closed.
 //
@@ -259,6 +260,12 @@ class Incoming {
   readonly pc = new RTCPeerConnection({ iceServers: ICE });
   readonly ice = new Ice(this.pc);
   private videos: MediaStreamTrack[] = [];
+  private readonly connectionId = crypto.randomUUID();
+  private watchedDisplays = new Set<number>();
+  private strokes = new Map<string, DrawStroke>();
+  private drawQueue: Promise<unknown> = Promise.resolve();
+  private drawEpoch = 0;
+  private drawsPending = 0;
   private ticking: number | null = null;
 
   constructor(readonly device: string) {
@@ -292,6 +299,8 @@ class Incoming {
       if (message.method === "watch") result = await this.watch([Number(message.params?.display)]);
       else if (message.method === "watchAll") result = await this.watch((message.params?.displays as unknown[]).map(Number), ALL_MAX_WIDTH);
       else if (message.method === "unwatch") result = this.stopVideo();
+      else if (message.method === "drawStroke") result = await this.queueStroke(message.params);
+      else if (message.method === "finishDrawStroke") throw new Error("forbidden");
       else {
         result = await api().hostRequest(this.device, message.method, message.params ?? {});
         if (result instanceof Uint8Array) result = { jpeg: toBase64(result) };
@@ -301,6 +310,47 @@ class Incoming {
       const text = error instanceof Error ? error.message : String(error);
       reply(channel, { id: message.id, error: text.replace(/^Error invoking remote method '[^']+': (Error: )?/, "") });
     }
+  }
+
+  private queueStroke(params: unknown): Promise<string> {
+    const stroke = readDrawStroke(params);
+    const epoch = this.drawEpoch;
+    requireWatchedDisplay(stroke, this.watchedDisplays);
+    if (this.drawsPending >= 64) throw new Error("invalidStroke");
+    this.drawsPending++;
+    const queued = this.drawQueue.then(async () => {
+      if (epoch !== this.drawEpoch) throw new Error("display");
+      requireWatchedDisplay(stroke, this.watchedDisplays);
+      const current = this.strokes.get(stroke.strokeId);
+      if (current && stroke.seq <= current.seq) return "ignored";
+      if (current && (stroke.seq !== current.seq + 1 || stroke.display !== current.display)) {
+        this.strokes.delete(stroke.strokeId);
+        await this.finishStroke(current);
+        throw new Error("invalidStroke");
+      }
+      if (!current && stroke.seq !== 0) throw new Error("invalidStroke");
+      if (!current && (stroke.done && stroke.points.length === 0)) return "ignored";
+      if (!current && this.strokes.size >= 16) throw new Error("invalidStroke");
+      try {
+        await api().hostRequest(this.device, "drawStroke", { connectionId: this.connectionId, stroke });
+      } catch (error) {
+        this.strokes.delete(stroke.strokeId);
+        if (current) await this.finishStroke(current).catch(() => undefined);
+        throw error;
+      }
+      if (stroke.done) this.strokes.delete(stroke.strokeId);
+      else this.strokes.set(stroke.strokeId, stroke);
+      return "sent";
+    });
+    this.drawQueue = queued.catch(() => undefined).finally(() => this.drawsPending--);
+    return queued;
+  }
+
+  private finishStroke(stroke: DrawStroke): Promise<unknown> {
+    return api().hostRequest(this.device, "finishDrawStroke", {
+      connectionId: this.connectionId,
+      stroke: { ...stroke, seq: stroke.seq + 1, points: [], done: true },
+    });
   }
 
   /** Video lines in the order the viewer offered them; an older viewer or the phone offers one. */
@@ -340,6 +390,11 @@ class Incoming {
       parameters.degradationPreference = "maintain-resolution";
       await sender.setParameters(parameters).catch(() => undefined);
     }
+    if (this.closed) {
+      this.stopVideo();
+      throw new Error("closed");
+    }
+    this.watchedDisplays = new Set(displays.slice(0, tracks.length));
     this.ticking = window.setInterval(() => {
       void api()
         .hostRequest(this.device, "viewing", {})
@@ -350,6 +405,13 @@ class Incoming {
   }
 
   stopVideo(): string {
+    this.drawEpoch++;
+    this.watchedDisplays.clear();
+    this.drawQueue = this.drawQueue.then(async () => {
+      const ended = [...this.strokes.values()];
+      this.strokes.clear();
+      await Promise.allSettled(ended.map((stroke) => this.finishStroke(stroke)));
+    });
     if (this.ticking !== null) window.clearInterval(this.ticking);
     this.ticking = null;
     for (const track of this.videos) track.stop();

@@ -148,6 +148,7 @@
   "panel.hidden": "Hidden from Other Computers",
   "panel.signedOut": "Visible After You Sign In",
   "thisMac.allowHint": "When on, computers and phones on the same RUNNERS account can see this screen and click on it.",
+  "thisMac.allowHintMac": "When on, devices on the same RUNNERS account can see and click this screen. If Draw is running on this Mac, you can also draw on the screen from your phone.",
   "thisMac.allowHintUnsupported": "This screen can't be shown to other computers on this operating system yet.",
   "thisMac.nobody": "No computer is viewing now",
   "permission.openSettings": "Open System Settings",

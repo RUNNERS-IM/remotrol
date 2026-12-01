@@ -12,6 +12,7 @@
     "build": "pnpm typecheck && pnpm check:account && electron-vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "native": "napi build --manifest-path native/Cargo.toml --package-json-path native/package.json --platform --release --output-dir native --target-dir native/target.noindex --no-js",
+    "test:draw": "node --experimental-strip-types --test electron/main/draw-stroke.test.mts",
     "check:locales": "node scripts/check-locales.mjs",
     "check:account": "node src/runners-account/check.mjs --kit 0.1.51 && node electron/main/runners/check.mjs --kit 0.1.51",
     "notices": "node scripts/third-party-notices.mjs",

@@ -148,6 +148,7 @@
   "panel.hidden": "Diğer bilgisayarlardan gizli",
   "panel.signedOut": "Giriş yapınca görünür",
   "thisMac.allowHint": "Açıkken aynı RUNNERS hesabındaki bilgisayarlar ve telefonlar bu ekranı görebilir ve üzerine tıklayabilir.",
+  "thisMac.allowHintMac": "Açıkken aynı RUNNERS hesabındaki cihazlar bu ekranı görebilir ve tıklayabilir. Bu Mac’te Draw çalışıyorsa telefonundan ekrana çizim de yapabilirsin.",
   "thisMac.allowHintUnsupported": "Bu işletim sisteminde bu ekran henüz diğer bilgisayarlara gösterilemiyor.",
   "thisMac.nobody": "Şu anda izleyen bilgisayar yok",
   "permission.openSettings": "Sistem Ayarları’nı Aç",
