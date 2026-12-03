@@ -1,5 +1,6 @@
 // The windows: the tray panel (frameless, OS blur, closes when focus leaves), Settings, the Remote window (every
 // computer and one computer's screens) and the update question (shared decision 2026-11-07, Remote 1B 2B).
+import { readTestShots } from "./runners/test-shots";
 import { app, BrowserWindow, nativeTheme, screen, type Tray, type WebContents } from "electron";
 import { join } from "node:path";
 import type { SettingsTab } from "../preload/api";
@@ -27,17 +28,20 @@ export function setPageLang(lang: string): void {
   pageLang = lang;
 }
 
-function load(window: BrowserWindow, page: "viewer" | "panel" | "settings" | "update", query = ""): void {
+function load(window: BrowserWindow, page: "viewer" | "panel" | "settings" | "update", query = ""): Promise<void> {
+  if (page === "viewer" && !app.isPackaged && readTestShots()?.scopes.includes("video")) {
+    const params = new URLSearchParams(query);
+    params.set("video-shot", "1");
+    query = params.toString();
+  }
   if (pageLang) query = [query, `lang=${encodeURIComponent(pageLang)}`].filter(Boolean).join("&");
-  if (process.env.ELECTRON_RENDERER_URL) void window.loadURL(`${process.env.ELECTRON_RENDERER_URL}${query ? `?${query}` : ""}#${page}`);
-  else void window.loadFile(join(__dirname, "../renderer/index.html"), { hash: page, search: query });
+  if (process.env.ELECTRON_RENDERER_URL) return window.loadURL(`${process.env.ELECTRON_RENDERER_URL}${query ? `?${query}` : ""}#${page}`);
+  return window.loadFile(join(__dirname, "../renderer/index.html"), { hash: page, search: query });
 }
 
 /** Loads `page` into `window` again, with the test-shot run's language when one is set; resolves once it has loaded. */
-export function reloadPage(window: BrowserWindow, page: "viewer" | "panel"): Promise<void> {
-  const done = new Promise<void>((resolve) => window.webContents.once("did-finish-load", () => resolve()));
-  load(window, page);
-  return done;
+export function reloadPage(window: BrowserWindow, page: "viewer" | "panel", query = ""): Promise<void> {
+  return load(window, page, query);
 }
 
 const preload = join(__dirname, "../preload/index.js");
