@@ -41,6 +41,8 @@ const SHOT_OPEN = process.env.REMOTE_SHOT_OPEN?.trim() || null;
 /** Whether this run only takes the test shots. */
 export const TEST_SHOTS = config !== null;
 export const TEST_VIDEO = config?.scopes.includes("video") ?? false;
+export const TEST_LOCAL_PHOTO_ACCOUNT = !TEST_VIDEO && config?.account === "signed-in" &&
+  /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(API_URL);
 
 /** Before app.whenReady: a mock keychain, and every window kept see-through and never focused, so the run does not
  *  cover or take over the screen of whoever works at this Mac. */
@@ -140,7 +142,7 @@ async function scenes(pass: TestShotPass, shotApp: ShotApp): Promise<void> {
     prompt.close();
   }
 
-  if (pass.account !== "signed-in" || !process.env.REMOTE_API_URL) return;
+  if (!TEST_LOCAL_PHOTO_ACCOUNT) return;
   // Why only a local server: signing in makes an account, which must happen on scripts/relay-dev.mjs and never on the
   // real server.
   if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(API_URL)) {

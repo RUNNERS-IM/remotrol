@@ -23,7 +23,7 @@ import { createTray, showState } from "./tray";
 import { checkNow, displayVersion, startUpdates } from "./updates";
 import { allowClose, answerUpdate, askUpdate, createPanel, placeUnderTray, prepareViewer, showSettings, showViewer, TRANSLUCENT, updateOffer, viewerContents } from "./windows";
 import { startErrorReport } from "./runners/error-report";
-import { prepareShots, runShots, sampleUpdateNotes, TEST_SHOTS, TEST_VIDEO } from "./testShots";
+import { prepareShots, runShots, sampleUpdateNotes, TEST_LOCAL_PHOTO_ACCOUNT, TEST_SHOTS, TEST_VIDEO } from "./testShots";
 import { sendForRemoteShot } from "./test-shot-input";
 
 // Why first: crashes while starting up are reported too. With no DSN in the build (debug runs, builds before the
@@ -261,7 +261,7 @@ function registerShotIpc(): void {
     autoUpdate: false, openAtLogin: false, linked: false, allowViewing: false, trayIcon: true, canHideIcon: true,
   }));
   ipcMain.handle("remote:updateOffer", () => null);
-  ipcMain.handle("remote:signIn", () => "network");
+  ipcMain.handle("remote:signIn", () => { throw new Error("network"); });
   ipcMain.handle("remote:claudeState", () => ({ registered: false, command: "", apps: [], log: [] }));
 }
 
@@ -457,7 +457,12 @@ function start(): void {
   if (TEST_SHOTS) {
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, done) => done(false));
     session.defaultSession.setPermissionCheckHandler(() => false);
-    registerShotIpc();
+    if (TEST_LOCAL_PHOTO_ACCOUNT) {
+      registerIpc();
+      link.startConnection(viewerContents);
+    } else {
+      registerShotIpc();
+    }
     panel = createPanel();
     runShots({
       panel: () => panel,
