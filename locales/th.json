@@ -120,7 +120,6 @@
   "session.key.spotlight": "Spotlight",
   "session.key.forceQuit": "หน้าต่างบังคับออก",
   "session.key.lock": "ล็อกหน้าจอ",
-  "session.key.screenshot": "จับภาพบางส่วนของหน้าจอ",
   "session.typeText": "วางข้อความ",
   "session.typeTextNote": "ส่งข้อความยาวในครั้งเดียว คลิกช่องบนคอมพิวเตอร์เครื่องนั้นก่อน",
   "session.pin": "ตรึงแถบ",

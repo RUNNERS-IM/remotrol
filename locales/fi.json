@@ -122,7 +122,6 @@
   "session.key.spotlight": "Spotlight",
   "session.key.forceQuit": "Pakota lopetus -ikkuna",
   "session.key.lock": "Lukitse näyttö",
-  "session.key.screenshot": "Kaappaa osa näytöstä",
   "session.typeText": "Liitä teksti",
   "session.typeTextNote": "Lähettää pitkän tekstin kerralla. Napsauta ensin kenttää toisella tietokoneella.",
   "session.pin": "Kiinnitä palkki",

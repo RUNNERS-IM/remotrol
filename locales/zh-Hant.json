@@ -120,7 +120,6 @@
   "session.key.spotlight": "Spotlight",
   "session.key.forceQuit": "強制結束視窗",
   "session.key.lock": "鎖定螢幕",
-  "session.key.screenshot": "擷取部分螢幕",
   "session.typeText": "貼上文字",
   "session.typeTextNote": "一次傳送一段長文字。請先在那台電腦上點按輸入欄位。",
   "session.pin": "固定工具列",
