@@ -179,5 +179,7 @@
   "account.nicknameLong": "닉네임은 30자까지 쓸 수 있습니다.",
   "account.save": "저장",
   "account.saved": "저장됨",
-  "thisMac.allow": "다른 컴퓨터에 이 화면 보이기"
+  "thisMac.allow": "다른 컴퓨터에 이 화면 보이기",
+  "clipboard.paste": "붙여넣기",
+  "clipboard.getFromMac": "맥에서 복사한 글 가져오기"
 }

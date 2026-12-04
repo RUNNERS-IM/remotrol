@@ -181,5 +181,7 @@
   "account.nicknameLong": "El apodo puede tener hasta 30 caracteres.",
   "account.save": "Guardar",
   "account.saved": "Guardado",
-  "thisMac.allow": "Mostrar esta pantalla a otros ordenadores"
+  "thisMac.allow": "Mostrar esta pantalla a otros ordenadores",
+  "clipboard.paste": "Pegar",
+  "clipboard.getFromMac": "Traer texto copiado en el Mac"
 }

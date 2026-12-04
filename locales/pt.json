@@ -181,5 +181,7 @@
   "account.nicknameLong": "O apelido pode ter até 30 caracteres.",
   "account.save": "Salvar",
   "account.saved": "Salvo",
-  "thisMac.allow": "Mostrar esta tela a outros computadores"
+  "thisMac.allow": "Mostrar esta tela a outros computadores",
+  "clipboard.paste": "Colar",
+  "clipboard.getFromMac": "Buscar texto copiado no Mac"
 }

@@ -188,5 +188,7 @@
   "account.nicknameLong": "Никнейм может быть не длиннее 30 символов.",
   "account.save": "Сохранить",
   "account.saved": "Сохранено",
-  "thisMac.allow": "Показывать этот экран другим компьютерам"
+  "thisMac.allow": "Показывать этот экран другим компьютерам",
+  "clipboard.paste": "Вставить",
+  "clipboard.getFromMac": "Получить текст, скопированный на Mac"
 }

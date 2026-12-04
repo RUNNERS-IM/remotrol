@@ -181,5 +181,7 @@
   "account.nicknameLong": "Un pseudo peut contenir 30 caractères au maximum.",
   "account.save": "Enregistrer",
   "account.saved": "Enregistré",
-  "thisMac.allow": "Montrer cet écran aux autres ordinateurs"
+  "thisMac.allow": "Montrer cet écran aux autres ordinateurs",
+  "clipboard.paste": "Coller",
+  "clipboard.getFromMac": "Récupérer le texte copié sur le Mac"
 }

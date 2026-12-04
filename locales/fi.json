@@ -181,5 +181,7 @@
   "account.nicknameLong": "Lempinimessä voi olla enintään 30 merkkiä.",
   "account.save": "Tallenna",
   "account.saved": "Tallennettu",
-  "thisMac.allow": "Näytä tämä näyttö muille tietokoneille"
+  "thisMac.allow": "Näytä tämä näyttö muille tietokoneille",
+  "clipboard.paste": "Liitä",
+  "clipboard.getFromMac": "Hae Macilla kopioitu teksti"
 }

@@ -181,5 +181,7 @@
   "account.nicknameLong": "Ein Spitzname darf höchstens 30 Zeichen haben.",
   "account.save": "Sichern",
   "account.saved": "Gesichert",
-  "thisMac.allow": "Anderen Computern diesen Bildschirm zeigen"
+  "thisMac.allow": "Anderen Computern diesen Bildschirm zeigen",
+  "clipboard.paste": "Einfügen",
+  "clipboard.getFromMac": "Kopierten Text vom Mac holen"
 }

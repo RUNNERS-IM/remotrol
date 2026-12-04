@@ -181,5 +181,7 @@
   "account.nicknameLong": "Een bijnaam mag maximaal 30 tekens hebben.",
   "account.save": "Bewaar",
   "account.saved": "Bewaard",
-  "thisMac.allow": "Dit scherm tonen aan andere computers"
+  "thisMac.allow": "Dit scherm tonen aan andere computers",
+  "clipboard.paste": "Plakken",
+  "clipboard.getFromMac": "Gekopieerde tekst van de Mac ophalen"
 }
