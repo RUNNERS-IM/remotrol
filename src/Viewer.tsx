@@ -675,6 +675,27 @@ function Detail(props: { host: string; name: string; online: boolean; visible: b
     return () => native.keysToPeer(false);
   }, [sendClicks, typing]);
 
+  const copyPeerClipboard = (delay = false) => {
+    queue.current = queue.current
+      .then(() => delay ? wait(COPY_WAIT_MS) : undefined)
+      .then(() => peer.ask(host, "clipboardGet"))
+      .then((text) => native.writeClipboard(typeof text === "string" ? text : ""))
+      .then(() => setNote(t("peer.copied")))
+      .catch((error) => setClickError(inputError(error)));
+  };
+
+  const pasteFromMenu = () => {
+    setMenu(null);
+    queue.current = queue.current
+      .then(async () => {
+        const text = await native.readClipboard();
+        if (!text) return;
+        await peer.ask(host, "clipboardSet", { text });
+        await peer.ask(host, "input", { input: { kind: "key", code: KEY_V, modifiers: ["command"] } });
+      })
+      .catch((error) => setClickError(inputError(error)));
+  };
+
   // Keys (2B): shortcuts and keys like Return go as keys; letters, accents and Korean are left to the hidden box below,
   // whose input method puts the syllables together here, and each finished piece is sent as text.
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -685,20 +706,12 @@ function Detail(props: { host: string; name: string; online: boolean; visible: b
     const command = input.modifiers.length === 1 && input.modifiers[0] === "command";
     // Copy and paste (2C): Command-V first puts the text copied here on that computer; after Command-C or Command-X
     // the text copied there is brought here.
-    if (command && input.code === KEY_V) {
-      queue.current = queue.current
-        .then(async () => peer.ask(host, "clipboardSet", { text: await native.readClipboard() }))
-        .catch((error) => setClickError(inputError(error)));
+    if (command && input.code === KEY_V && (info?.system ?? "mac") === "mac") {
+      pasteFromMenu();
+      return;
     }
     post(input);
-    if (command && (input.code === KEY_C || input.code === KEY_X)) {
-      queue.current = queue.current
-        .then(() => wait(COPY_WAIT_MS))
-        .then(() => peer.ask(host, "clipboardGet"))
-        .then((text) => native.writeClipboard(String(text ?? "")))
-        .then(() => setNote(t("peer.copied")))
-        .catch((error) => setClickError(inputError(error)));
-    }
+    if (command && (input.code === KEY_C || input.code === KEY_X)) copyPeerClipboard(true);
   };
 
   const onTyped = (event: FormEvent<HTMLTextAreaElement>) => {
@@ -948,6 +961,20 @@ function Detail(props: { host: string; name: string; online: boolean; visible: b
             </button>
             {menu === "keys" && (
               <div className="bar-menu" role="menu">
+                {(info?.system ?? "mac") === "mac" && (
+                  <>
+                    <button type="button" role="menuitem" className="bar-menu-item" onClick={pasteFromMenu}>
+                      <span className="invisible" /><span>{t("clipboard.paste")}</span>
+                    </button>
+                    <button type="button" role="menuitem" className="bar-menu-item" onClick={() => {
+                      setMenu(null);
+                      copyPeerClipboard();
+                    }}>
+                      <span className="invisible" /><span>{t("clipboard.getFromMac")}</span>
+                    </button>
+                    <div className="bar-menu-sep" />
+                  </>
+                )}
                 {SHORTCUTS[info?.system ?? "mac"].map((s) => (
                   <button key={s.key} type="button" role="menuitem" className="bar-menu-item" onClick={() => sendShortcut(s.code, s.modifiers)}>
                     <span className="invisible" />

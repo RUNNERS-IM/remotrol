@@ -181,5 +181,7 @@
   "account.nicknameLong": "Takma ad en fazla 30 karakter olabilir.",
   "account.save": "Kaydet",
   "account.saved": "Kaydedildi",
-  "thisMac.allow": "Bu ekranı diğer bilgisayarlara göster"
+  "thisMac.allow": "Bu ekranı diğer bilgisayarlara göster",
+  "clipboard.paste": "Yapıştır",
+  "clipboard.getFromMac": "Mac’te kopyalanan metni al"
 }

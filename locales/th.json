@@ -179,5 +179,7 @@
   "account.nicknameLong": "ชื่อเล่นยาวได้ไม่เกิน 30 ตัวอักษร",
   "account.save": "บันทึก",
   "account.saved": "บันทึกแล้ว",
-  "thisMac.allow": "ให้คอมพิวเตอร์อื่นเห็นหน้าจอนี้"
+  "thisMac.allow": "ให้คอมพิวเตอร์อื่นเห็นหน้าจอนี้",
+  "clipboard.paste": "วาง",
+  "clipboard.getFromMac": "รับข้อความที่คัดลอกบน Mac"
 }

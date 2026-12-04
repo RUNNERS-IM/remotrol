@@ -179,5 +179,7 @@
   "account.nicknameLong": "Nama panggilan paling banyak 30 karakter.",
   "account.save": "Simpan",
   "account.saved": "Tersimpan",
-  "thisMac.allow": "Tampilkan layar ini ke komputer lain"
+  "thisMac.allow": "Tampilkan layar ini ke komputer lain",
+  "clipboard.paste": "Tempel",
+  "clipboard.getFromMac": "Ambil teks yang disalin di Mac"
 }

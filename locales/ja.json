@@ -179,5 +179,7 @@
   "account.nicknameLong": "ニックネームは30文字までです。",
   "account.save": "保存",
   "account.saved": "保存しました",
-  "thisMac.allow": "ほかのコンピュータにこの画面を見せる"
+  "thisMac.allow": "ほかのコンピュータにこの画面を見せる",
+  "clipboard.paste": "貼り付け",
+  "clipboard.getFromMac": "Macでコピーした文字を取得"
 }

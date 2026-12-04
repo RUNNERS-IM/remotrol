@@ -192,5 +192,7 @@
   "account.nicknameLong": "يمكن أن يصل الاسم المستعار إلى 30 حرفًا.",
   "account.save": "حفظ",
   "account.saved": "تم الحفظ",
-  "thisMac.allow": "إظهار هذه الشاشة للأجهزة الأخرى"
+  "thisMac.allow": "إظهار هذه الشاشة للأجهزة الأخرى",
+  "clipboard.paste": "لصق",
+  "clipboard.getFromMac": "جلب النص المنسوخ على Mac"
 }

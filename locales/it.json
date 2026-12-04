@@ -181,5 +181,7 @@
   "account.nicknameLong": "Il nickname può avere al massimo 30 caratteri.",
   "account.save": "Salva",
   "account.saved": "Salvato",
-  "thisMac.allow": "Mostra questo schermo agli altri computer"
+  "thisMac.allow": "Mostra questo schermo agli altri computer",
+  "clipboard.paste": "Incolla",
+  "clipboard.getFromMac": "Recupera il testo copiato sul Mac"
 }

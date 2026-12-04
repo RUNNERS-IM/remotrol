@@ -179,5 +179,7 @@
   "account.nicknameLong": "Biệt danh tối đa 30 ký tự.",
   "account.save": "Lưu",
   "account.saved": "Đã lưu",
-  "thisMac.allow": "Cho máy tính khác xem màn hình này"
+  "thisMac.allow": "Cho máy tính khác xem màn hình này",
+  "clipboard.paste": "Dán",
+  "clipboard.getFromMac": "Lấy văn bản đã sao chép trên Mac"
 }

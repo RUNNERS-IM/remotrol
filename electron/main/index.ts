@@ -245,8 +245,7 @@ function registerIpc(): void {
   ipcMain.handle("remote:sendInput", (_event, what: Input, pressAt: PressAt | null) => input.send(what, pressAt));
   ipcMain.handle("remote:readClipboard", () => (link.FAKE_INPUT ? "fake local text" : clipboard.readText()));
   ipcMain.handle("remote:writeClipboard", (_event, text: unknown) => {
-    if (link.FAKE_INPUT) console.log("local clipboard:", String(text));
-    else clipboard.writeText(String(text));
+    if (!link.FAKE_INPUT) clipboard.writeText(String(text));
   });
   ipcMain.on("remote:keysToPeer", (event, on: unknown) => event.sender.setIgnoreMenuShortcuts(Boolean(on)));
   ipcMain.handle("remote:translucent", () => TRANSLUCENT);

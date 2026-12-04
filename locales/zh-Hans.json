@@ -179,5 +179,7 @@
   "account.nicknameLong": "昵称最多 30 个字符。",
   "account.save": "保存",
   "account.saved": "已保存",
-  "thisMac.allow": "允许其他电脑查看此屏幕"
+  "thisMac.allow": "允许其他电脑查看此屏幕",
+  "clipboard.paste": "粘贴",
+  "clipboard.getFromMac": "获取在 Mac 上复制的文字"
 }

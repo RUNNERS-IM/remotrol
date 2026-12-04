@@ -187,5 +187,7 @@
   "account.nicknameLong": "Pseudonim może mieć najwyżej 30 znaków.",
   "account.save": "Zapisz",
   "account.saved": "Zapisano",
-  "thisMac.allow": "Pokazuj ten ekran innym komputerom"
+  "thisMac.allow": "Pokazuj ten ekran innym komputerom",
+  "clipboard.paste": "Wklej",
+  "clipboard.getFromMac": "Pobierz tekst skopiowany na Macu"
 }

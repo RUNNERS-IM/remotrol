@@ -181,5 +181,7 @@
   "account.nicknameLong": "उपनाम ज़्यादा से ज़्यादा 30 अक्षरों का हो सकता है।",
   "account.save": "सहेजें",
   "account.saved": "सहेजा गया",
-  "thisMac.allow": "यह स्क्रीन दूसरे कंप्यूटरों को दिखाएँ"
+  "thisMac.allow": "यह स्क्रीन दूसरे कंप्यूटरों को दिखाएँ",
+  "clipboard.paste": "पेस्ट करें",
+  "clipboard.getFromMac": "Mac पर कॉपी किया गया टेक्स्ट लाएँ"
 }
