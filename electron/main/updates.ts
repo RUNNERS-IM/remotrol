@@ -5,6 +5,8 @@
 // or phone is watching this screen it waits, so nobody's remote session is cut off by a restart. With them off it
 // asks after downloading, as before. Release builds only: a dev run is not a signed build, so it has nothing to
 // compare with or install.
+import { guardWindowsUpdater } from "./windows-update/windows-update-guard";
+import windowsUpdateKeys from "./windows-update/public-keys.json";
 import { app, dialog, powerMonitor } from "electron";
 import { autoUpdater } from "electron-updater";
 import { currentLocale, t } from "./i18n";
@@ -14,6 +16,9 @@ import * as keepAlive from "./keepAlive";
 import * as status from "./status";
 import { allowClose, askUpdate } from "./windows";
 
+if (process.platform === "win32" && app.isPackaged) {
+  guardWindowsUpdater(autoUpdater, { app: "im.runners.remote", channel: "stable", arch: process.arch, publicKeys: windowsUpdateKeys });
+}
 const updates = createUpdates({
   isPackaged: app.isPackaged,
   autoUpdater,
