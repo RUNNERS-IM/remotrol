@@ -60,3 +60,14 @@ body,
    The scrolling box stays left-to-right, which keeps the thin bar, and everything inside it goes back to right-to-left. */
 :root[dir="rtl"] :is(.settings-body, .grid-scroll) { direction: ltr; }
 :root[dir="rtl"] :is(.settings-body, .grid-scroll) > * { direction: rtl; }
+
+/* Why: Japanese and Chinese put no spaces between words, so keep-all (above, and in the kit's window styles) could only
+ * break at spaces and punctuation: 「同じ RUNNERS / アカウント…」 and a lone 「。」 on its own line. These languages break
+ * between letters as usual; `strict` keeps small kana and closing marks off the start of a line. */
+:root:lang(ja),
+:root:lang(zh),
+:root:lang(ja) body *,
+:root:lang(zh) body * {
+  word-break: normal;
+  line-break: strict;
+}
