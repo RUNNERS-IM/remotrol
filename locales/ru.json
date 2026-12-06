@@ -129,7 +129,6 @@
   "session.key.spotlight": "Spotlight",
   "session.key.forceQuit": "Окно «Принудительно завершить»",
   "session.key.lock": "Заблокировать экран",
-  "session.key.screenshot": "Снимок части экрана",
   "session.typeText": "Вставить текст",
   "session.typeTextNote": "Отправляет длинный текст сразу. Сначала нажмите на поле на том компьютере.",
   "session.pin": "Закрепить панель",

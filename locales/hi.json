@@ -122,7 +122,6 @@
   "session.key.spotlight": "Spotlight",
   "session.key.forceQuit": "ज़बरदस्ती बंद करें विंडो",
   "session.key.lock": "स्क्रीन लॉक करें",
-  "session.key.screenshot": "स्क्रीन का हिस्सा कैप्चर करें",
   "session.typeText": "टेक्स्ट चिपकाएँ",
   "session.typeTextNote": "लंबा टेक्स्ट एक बार में भेजता है। पहले उस कंप्यूटर पर फ़ील्ड पर क्लिक करें।",
   "session.pin": "बार पिन करें",
