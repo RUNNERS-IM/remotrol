@@ -78,18 +78,16 @@ const KEY_X = 7;
 const BAR_MS = 2500;
 const BAR_ZONE_PX = 56;
 
-type Shortcut = { key: "switchApp" | "spotlight" | "forceQuit" | "lock" | "screenshot"; label: string; code: number; modifiers: ("shift" | "control" | "option" | "command")[] };
+type Shortcut = { key: "switchApp" | "spotlight" | "forceQuit" | "lock"; label: string; code: number; modifiers: ("shift" | "control" | "option" | "command")[] };
 
-/** Shortcuts the floating bar sends that this computer would take for itself (macOS key codes, keys.ts), by the system
- *  of the computer on screen. A Windows or Linux computer turns option into Alt and control into Ctrl. Why fewer there:
- *  locking and the screenshot tool need the Windows key, which a program cannot press on Windows. */
+/** 떠 있는 막대의 단축키를 원격 컴퓨터 운영체제에 맞춰 보낸다.
+ * Windows와 Linux에서는 option이 Alt, control이 Ctrl이다. Windows 키가 필요한 잠금은 목록에 없다. */
 const SHORTCUTS: Record<NonNullable<PeerInfo["system"]>, Shortcut[]> = {
   mac: [
     { key: "switchApp", label: "⌘⇥", code: 48, modifiers: ["command"] },
     { key: "spotlight", label: "⌘Space", code: 49, modifiers: ["command"] },
     { key: "forceQuit", label: "⌥⌘Esc", code: 53, modifiers: ["option", "command"] },
     { key: "lock", label: "⌃⌘Q", code: 12, modifiers: ["control", "command"] },
-    { key: "screenshot", label: "⌘⇧4", code: 21, modifiers: ["shift", "command"] },
   ],
   windows: [
     { key: "switchApp", label: "Alt+Tab", code: 48, modifiers: ["option"] },

@@ -354,9 +354,10 @@
 }
 
 .tile-label {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 6px;
+  gap: 3px 6px;
   min-width: 0;
 }
 
@@ -367,10 +368,12 @@
   white-space: nowrap;
 }
 
-/* On or off (and how many displays) at the right of the name; the name gives way first. */
 .tile-label .tab-badge {
-  flex: none;
-  margin-left: auto;
+  grid-column: 2;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

@@ -122,7 +122,6 @@
   "session.key.spotlight": "Spotlight",
   "session.key.forceQuit": "Fenêtre Forcer à quitter",
   "session.key.lock": "Verrouiller l’écran",
-  "session.key.screenshot": "Capturer une partie de l’écran",
   "session.typeText": "Coller du texte",
   "session.typeTextNote": "Envoie un long texte d’un coup. Cliquez d’abord dans le champ sur cet ordinateur.",
   "session.pin": "Épingler la barre",

@@ -122,7 +122,6 @@
   "session.key.spotlight": "Spotlight",
   "session.key.forceQuit": "Ventana Forzar salida",
   "session.key.lock": "Bloquear pantalla",
-  "session.key.screenshot": "Capturar parte de la pantalla",
   "session.typeText": "Pegar texto",
   "session.typeTextNote": "Envía un texto largo de una vez. Primero haz clic en el campo de ese ordenador.",
   "session.pin": "Fijar barra",

@@ -122,7 +122,6 @@
   "session.key.spotlight": "Spotlight",
   "session.key.forceQuit": "Force Quit Window",
   "session.key.lock": "Lock Screen",
-  "session.key.screenshot": "Capture Part of Screen",
   "session.typeText": "Paste Text",
   "session.typeTextNote": "Sends a long text at once. Click the field on that computer first.",
   "session.pin": "Pin Bar",
