@@ -22,6 +22,7 @@ For an Intel Mac build on Apple silicon, also run `pnpm native --target x86_64-a
 - Screen text lives in `locales/`, with `ko.json` as the source; the page and the main process read the same files.
 - Debug runs take `REMOTE_OPEN=panel|viewer|settings[:tab]` `REMOTE_THEME=dark|light`. A packaged app ignores them.
 - `RUNNERS_TEST_SHOTS=<folder>` (debug runs) opens every window by itself, saves a picture of each in Korean and English, light and dark, writes `shots.json` and quits. `RUNNERS_TEST_ACCOUNT=signed-in` with `REMOTE_API_URL` pointing at `scripts/relay-dev.mjs` adds the signed-in screens. The shared rule is in the RUNNERS app kit (`desktop/README.md`, test shots).
+- `RUNNERS_TEST_SCOPE=video`를 지정하면 숨긴 연결 창에서 예시 화면과 눌림 표시를 찍습니다. 영상 촬영은 계정에 로그인하거나 다른 컴퓨터로 입력을 보내지 않습니다.
 - To try two computers on one Mac without the server: `node scripts/relay-dev.mjs` (a stand-in relay and login on 127.0.0.1:8790 that takes any email), then start each copy with `REMOTE_API_URL=http://127.0.0.1:8790`, its own `--user-data-dir`, and `REMOTE_FAKE_SCREEN=1` to send a drawn test screen instead of the real one.
 - For store and site pictures: `REMOTE_FAKE_SCREEN=<PNG or JPEG>` sends that picture as the screen (the made-up displays take its size), `REMOTE_FAKE_NAME=<name>` shows a made-up computer name, and in a test-shot run `REMOTE_SHOT_ACCOUNT=<email>` with `REMOTE_SHOT_OPEN=<computer name>` signs in as that account and also saves the screens of watching that computer. `REMOTE_FAKE_CLAUDE=1` shows Claude Code as set up. Debug runs only.
 

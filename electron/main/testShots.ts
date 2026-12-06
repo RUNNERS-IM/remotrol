@@ -2,6 +2,7 @@
 // its windows by itself, the kit (runners/test-shots.ts) saves one picture per window for every language in light and dark,
 // writes shots.json and quits. Debug runs only, like the REMOTE_* hooks.
 import { app, BrowserWindow, nativeTheme } from "electron";
+import { setTimeout as pause } from "node:timers/promises";
 import type { SettingsTab } from "../preload/api";
 import { API_URL } from "./account";
 import { currentLocale, setLocale } from "./i18n";
@@ -39,6 +40,9 @@ const SHOT_OPEN = process.env.REMOTE_SHOT_OPEN?.trim() || null;
 
 /** Whether this run only takes the test shots. */
 export const TEST_SHOTS = config !== null;
+export const TEST_VIDEO = config?.scopes.includes("video") ?? false;
+export const TEST_LOCAL_PHOTO_ACCOUNT = !TEST_VIDEO && config?.account === "signed-in" &&
+  /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(API_URL);
 
 /** Before app.whenReady: a mock keychain, and every window kept see-through and never focused, so the run does not
  *  cover or take over the screen of whoever works at this Mac. */
@@ -48,7 +52,8 @@ export function prepareShots(): void {
   app.focus = () => undefined;
   app.on("browser-window-created", (_event, window) => {
     keepHidden(window);
-    window.show = () => window.showInactive();
+    window.show = () => undefined;
+    window.showInactive = () => undefined;
     window.focus = () => undefined;
   });
 }
@@ -70,6 +75,7 @@ const press = (window: BrowserWindow, selector: string) =>
 async function setLanguage(lang: string, shotApp: ShotApp): Promise<void> {
   setLocale(lang);
   setPageLang(lang);
+  if (TEST_VIDEO) return;
   const panel = shotApp.panel();
   const viewer = shotApp.viewer();
   for (const window of BrowserWindow.getAllWindows()) {
@@ -136,7 +142,7 @@ async function scenes(pass: TestShotPass, shotApp: ShotApp): Promise<void> {
     prompt.close();
   }
 
-  if (pass.account !== "signed-in") return;
+  if (!TEST_LOCAL_PHOTO_ACCOUNT) return;
   // Why only a local server: signing in makes an account, which must happen on scripts/relay-dev.mjs and never on the
   // real server.
   if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(API_URL)) {
@@ -229,9 +235,63 @@ export function runShots(shotApp: ShotApp): void {
   if (!config) return;
   void runTestShots({
     config,
-    app,
+    app: {
+      getVersion: () => app.getVersion(),
+      quit() {
+        for (const window of BrowserWindow.getAllWindows()) window.destroy();
+        app.exit(0);
+      },
+    },
     nativeTheme,
     setLanguage: (lang) => setLanguage(lang, shotApp),
-    scenes: (pass) => scenes(pass, shotApp),
+    async scenes(pass) {
+      if (pass.wants("video")) {
+        await clickVideo(pass, shotApp.viewer());
+        if (config?.scopes.length === 1) return;
+      }
+      return scenes(pass, shotApp);
+    },
+  });
+}
+
+
+async function clickVideo(pass: TestShotPass, viewer: BrowserWindow) {
+  await reloadPage(viewer, "viewer", `video-shot=1&theme=${pass.theme}`);
+  viewer.setContentSize(960, 680);
+  const contents = viewer.webContents;
+  const ready = await until(pass, () => contents.executeJavaScript(
+    "Boolean(document.querySelector('video.screen:not([hidden])')?.videoWidth)"
+  ), 7000);
+  if (!ready) {
+    pass.fail("video", "click", "예시 원격 화면이 열리지 않았습니다");
+    return;
+  }
+  await pass.video(viewer, "click", {
+    durationMs: 4000,
+    posterMs: 1900,
+    async play(signal) {
+      const tick = (ms: number) => pause(ms, undefined, { signal });
+      const move = (x: number, y: number, down = false) => contents.executeJavaScript(
+        `window.dispatchEvent(new CustomEvent("test-shot-pointer", { detail: ${JSON.stringify({ x, y, down })} }))`,
+      );
+      try {
+        await move(0.2, 0.25);
+        await tick(300);
+        for (let i = 1; i <= 26; i++) {
+          await move(0.2 + (0.43 * i) / 26, 0.25 + (0.31 * i) / 26);
+          await tick(45);
+        }
+        await move(0.63, 0.56, true);
+        await tick(550);
+        await move(0.63, 0.56);
+        await tick(260);
+        for (let i = 1; i <= 26; i++) {
+          await move(0.63 - (0.43 * i) / 26, 0.56 - (0.31 * i) / 26);
+          await tick(45);
+        }
+      } catch (error) {
+        if (!signal.aborted) throw error;
+      }
+    },
   });
 }

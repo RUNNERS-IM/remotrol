@@ -3,11 +3,11 @@
 // computer's screens with clicks and typing, and Settings for everything about this Mac.
 import * as Sentry from "@sentry/electron/main";
 import { app, BrowserWindow, clipboard, ipcMain, Menu, nativeTheme, screen, session, shell, type Tray } from "electron";
-import { writeFileSync } from "node:fs";
-import { hostname, uptime, userInfo } from "node:os";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { hostname, tmpdir, uptime, userInfo } from "node:os";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
-import type { Allow, Input, PermissionKind, PressAt, SettingsTab } from "../preload/api";
+import type { Allow, Input, Link, PermissionKind, PressAt, SettingsTab, Status } from "../preload/api";
 import { claudeState, removeClaudeApp, startClaude } from "./claude";
 import * as input from "./input";
 import * as keepAlive from "./keepAlive";
@@ -23,12 +23,13 @@ import { createTray, showState } from "./tray";
 import { checkNow, displayVersion, startUpdates } from "./updates";
 import { allowClose, answerUpdate, askUpdate, createPanel, placeUnderTray, prepareViewer, showSettings, showViewer, TRANSLUCENT, updateOffer, viewerContents } from "./windows";
 import { startErrorReport } from "./runners/error-report";
-import { prepareShots, runShots, sampleUpdateNotes, TEST_SHOTS } from "./testShots";
+import { prepareShots, runShots, sampleUpdateNotes, TEST_LOCAL_PHOTO_ACCOUNT, TEST_SHOTS, TEST_VIDEO } from "./testShots";
+import { sendForRemoteShot } from "./test-shot-input";
 
 // Why first: crashes while starting up are reported too. With no DSN in the build (debug runs, builds before the
 // Sentry project exists) this does nothing; the kit drops screenshots and hides emails, tokens and this Mac's names.
 startErrorReport(Sentry, {
-  dsn: import.meta.env.MAIN_VITE_SENTRY_DSN,
+  dsn: TEST_SHOTS ? undefined : import.meta.env.MAIN_VITE_SENTRY_DSN,
   release: `remote@${app.getVersion()}`,
   environment: app.isPackaged ? "production" : "development",
   hide: [hostname(), userInfo().username],
@@ -50,7 +51,13 @@ const SETTINGS_PAGE: Record<PermissionKind, string> = {
 const DEV = !app.isPackaged;
 // Why: a debug run keeps its own data folder, so it runs next to the installed Remote (which holds the single-instance
 // lock on the shared folder) and never signs it in or out.
-if (DEV) app.setPath("userData", `${app.getPath("userData")}-dev`);
+if (TEST_SHOTS) {
+  const data = mkdtempSync(join(tmpdir(), "remote-test-shots-"));
+  app.setPath("userData", data);
+  app.on("quit", () => { rmSync(data, { recursive: true, force: true }); });
+} else if (DEV) {
+  app.setPath("userData", `${app.getPath("userData")}-dev`);
+}
 
 let tray: Tray | null = null;
 let panel: BrowserWindow | null = null;
@@ -231,6 +238,33 @@ function requestPermission(kind: PermissionKind): void {
   if (!granted) void shell.openExternal(SETTINGS_PAGE[kind]);
 }
 
+function registerShotIpc(): void {
+  const linkState: Link = {
+    state: TEST_VIDEO ? "running" : "signedOut", error: null, account: null, nickname: null, customNickname: false,
+    computers: TEST_VIDEO ? [{ host: "demo-studio", name: "Demo Studio", online: true, os: "macOS" }] : [],
+    allowViewing: false, log: [],
+  };
+  const remoteStatus: Status = {
+    computer: "Demo Studio", state: "waiting", reason: null, supported: true, asksPermissions: false,
+    permissions: { screenRecording: true, accessibility: true }, viewers: [],
+  };
+  ipcMain.handle("remote:status", () => remoteStatus);
+  ipcMain.handle("remote:displays", () => []);
+  ipcMain.handle("remote:link", () => linkState);
+  ipcMain.handle("remote:sendInput", () => sendForRemoteShot(true, () => {
+    throw new Error("촬영 중 실제 입력 전송은 사용할 수 없습니다");
+  }));
+  ipcMain.handle("remote:translucent", () => TRANSLUCENT);
+  ipcMain.on("remote:keysToPeer", () => undefined);
+  ipcMain.handle("remote:version", () => app.getVersion());
+  ipcMain.handle("remote:menuState", () => ({
+    autoUpdate: false, openAtLogin: false, linked: false, allowViewing: false, trayIcon: true, canHideIcon: true,
+  }));
+  ipcMain.handle("remote:updateOffer", () => null);
+  ipcMain.handle("remote:signIn", () => { throw new Error("network"); });
+  ipcMain.handle("remote:claudeState", () => ({ registered: false, command: "", apps: [], log: [] }));
+}
+
 function registerIpc(): void {
   ipcMain.handle("remote:status", () => status.current());
   ipcMain.handle("remote:displays", () => (status.SUPPORTED ? screens.displays() : []));
@@ -242,7 +276,7 @@ function registerIpc(): void {
     if (kind === "screenRecording" || kind === "accessibility") requestPermission(kind);
   });
   ipcMain.handle("remote:setSendClicks", (_event, on: boolean) => input.setSendClicks(Boolean(on)));
-  ipcMain.handle("remote:sendInput", (_event, what: Input, pressAt: PressAt | null) => input.send(what, pressAt));
+  ipcMain.handle("remote:sendInput", (_event, what: Input, pressAt: PressAt | null) => sendForRemoteShot(false, async () => input.send(what, pressAt)));
   ipcMain.handle("remote:readClipboard", () => (link.FAKE_INPUT ? "fake local text" : clipboard.readText()));
   ipcMain.handle("remote:writeClipboard", (_event, text: unknown) => {
     if (link.FAKE_INPUT) console.log("local clipboard:", String(text));
@@ -420,6 +454,25 @@ function start(): void {
   // remove permissions that are not needed). Media stays allowed: the screen is sent through getUserMedia.
   session.defaultSession.setPermissionRequestHandler((_contents, permission, done) => done(permission !== "geolocation"));
   session.defaultSession.setPermissionCheckHandler((_contents, permission) => permission !== "geolocation");
+  if (TEST_SHOTS) {
+    session.defaultSession.setPermissionRequestHandler((_contents, _permission, done) => done(false));
+    session.defaultSession.setPermissionCheckHandler(() => false);
+    if (TEST_LOCAL_PHOTO_ACCOUNT) {
+      registerIpc();
+      link.startConnection(viewerContents);
+    } else {
+      registerShotIpc();
+    }
+    panel = createPanel();
+    runShots({
+      panel: () => panel,
+      showPanel: () => undefined,
+      viewer: () => prepareViewer(() => undefined),
+      showViewer: () => prepareViewer(() => undefined),
+      openSettings: (tab) => showSettings(tab),
+    });
+    return;
+  }
   registerIpc();
   login.applyDefault();
   keepAlive.start();
@@ -440,19 +493,7 @@ function start(): void {
   prepareViewer(viewerHidden);
   startClaude();
   startUpdates();
-  if (TEST_SHOTS)
-    runShots({
-      panel: () => panel,
-      showPanel: () => {
-        if (!panel) return;
-        placeUnderTray(panel, tray);
-        panel.showInactive();
-      },
-      viewer: () => prepareViewer(viewerHidden),
-      showViewer: () => showViewer(viewerHidden),
-      openSettings: (tab) => showSettings(tab),
-    });
-  else if (DEV) debugHooks();
+  if (DEV) debugHooks();
   else if (!startedAtLogin()) openViewer();
 }
 
@@ -460,11 +501,11 @@ function start(): void {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", () => openViewer());
+  app.on("second-instance", () => { if (!TEST_SHOTS) openViewer(); });
   // Why: opening Remote again from Finder or Spotlight while it runs comes here on macOS; it shows the window. The first
   // seconds of a login start are skipped in case macOS reports that start here too.
   app.on("activate", () => {
-    if (process.uptime() > 5 || !startedAtLogin()) openViewer();
+    if (!TEST_SHOTS && (process.uptime() > 5 || !startedAtLogin())) openViewer();
   });
   app.on("before-quit", allowClose);
   // Why: closing a window must not quit a tray app.

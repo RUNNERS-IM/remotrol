@@ -43,7 +43,8 @@ import { AccountButton, SignInSheet, type CodePurpose, type SignMode } from "./r
 import { ago, locale, statusText, t } from "./i18n";
 import { keyInput } from "./keys";
 import * as native from "./native";
-import * as peer from "./peer";
+import * as livePeer from "./peer";
+import * as shotPeer from "./shot-peer";
 import type { Computer, Display, Input, Link, PeerInfo, Status } from "./native";
 import "./App.css";
 import pandaDisconnected from "./runners-account/assets/panda/disconnected.webp";
@@ -100,6 +101,8 @@ const SHORTCUTS: Record<NonNullable<PeerInfo["system"]>, Shortcut[]> = {
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const shooting = new URLSearchParams(location.search).has("video-shot");
+const peer: typeof livePeer = shooting ? { ...livePeer, ...shotPeer } : livePeer;
 if (native.page === "viewer") peer.startPeers();
 
 /** Why another computer cannot be seen right now, from what it says about itself, or null when it can. */
@@ -160,9 +163,9 @@ export default function Viewer() {
   const [link, setLink] = useState<Link | null>(null);
   // Why not just false: the window is made hidden at launch (it holds the connections) and says when it is shown, but
   // a window opened at once is shown before this page listens, so the page also starts from whether it is seen now.
-  const [visible, setVisible] = useState(() => document.visibilityState === "visible");
+  const [visible, setVisible] = useState(() => shooting || document.visibilityState === "visible");
   /** The computer opened from the grid, or null for the grid. */
-  const [computer, setComputer] = useState<string | null>(null);
+  const [computer, setComputer] = useState<string | null>(shooting ? "demo-studio" : null);
   const [signingIn, setSigningIn] = useState(false);
   const closeSignIn = useCallback(() => setSigningIn(false), []);
   // The shared sheet reads the failure's short code (bad, exists) from the error's message.
