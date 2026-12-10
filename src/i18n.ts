@@ -44,9 +44,9 @@ export function t(key: Key, args: Record<string, string | number> = {}): string 
 
 /** "RUNNERS Mac Studio · Remote Off · Screen Recording Needed": the computer, the state and, while off, why. */
 export function statusText(state: "off" | "waiting" | "viewing", reason: "platform" | "screenRecording" | "signedOut" | null): string {
-  const parts = [t(`status.${state}`)];
-  if (reason) parts.push(t(`status.reason.${reason}`));
-  return parts.join(" · ");
+  // A reason means sharing is off, so the reason alone says both and fits the one-line menu head.
+  if (reason) return t(`status.reason.${reason}`);
+  return t(`status.${state}`);
 }
 
 /** How long ago, in the window's language ("3 hours ago"), for a computer that is off now. */
