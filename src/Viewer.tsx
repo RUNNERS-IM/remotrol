@@ -233,10 +233,6 @@ export default function Viewer() {
       <header className="window-head">
         <div className="window-head-text">
           <div className="title">{t("grid.title")}</div>
-          {/* Why only with computers: signed out, the card below says the same; with none, LinkNote says why. */}
-          {computers.length > 0 && (
-            <div className="subtitle">{t("grid.subtitle", { count: computers.filter((c) => c.online).length })}</div>
-          )}
         </div>
         {link?.account && (
           <AccountButton
@@ -267,7 +263,6 @@ export default function Viewer() {
           {/* Empty screens are picture, one line, one button, as in the design guide (design.runners.im/states 06-2). */}
           <img className="empty-panda" src={pandaSignIn} alt="" draggable={false} />
           <div className="switch-label">{t("account.emptyTitle")}</div>
-          <div className="hint">{t("account.intro")}</div>
           <button type="button" className="rw-button default" onClick={() => setSigningIn(true)}>
             {t("account.signIn")}
           </button>
@@ -299,11 +294,6 @@ export default function Viewer() {
                   : statusText(status.state, status.reason)}
               </span>
             </span>
-            {status.viewers.length === 0 && (
-              <span className="hint this-mac-summary" title={t("thisMac.summary")}>
-                {t("thisMac.summary")}
-              </span>
-            )}
             <ChevronLeft className="flip" size={14} strokeWidth={1.5} aria-hidden />
           </button>
           {status.viewers.length > 0 && (
@@ -969,7 +959,6 @@ function Detail(props: { host: string; name: string; online: boolean; visible: b
             </button>
             {menu === "text" && (
               <form className="bar-menu text-menu" onSubmit={sendText}>
-                <div className="hint">{t("session.typeTextNote")}</div>
                 <div className="type-row">
                   <input
                     className="type-box"

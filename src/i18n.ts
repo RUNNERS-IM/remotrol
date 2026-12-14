@@ -31,7 +31,7 @@ const plurals = new Intl.PluralRules(locale);
 
 /**
  * Looks up `key` and fills `{{name}}` slots; a key this language lacks reads in English, never as the bare key.
- * A numeric `count` first tries the plural form `<key>.<category>` (`grid.subtitle.few`); the plain key is the `other` form.
+ * A numeric `count` first tries the plural form `<key>.<category>` (`account.online.few`); the plain key is the `other` form.
  */
 export function t(key: Key, args: Record<string, string | number> = {}): string {
   const form = typeof args.count === "number" ? `${key}.${plurals.select(args.count)}` : key;
