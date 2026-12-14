@@ -125,7 +125,7 @@ function ThisMac({ status, link, onLink }: { status: Status; link: Link; onLink:
       <section className="s-section">
         <div className="s-card">
           {/* Why: Windows and Linux cannot share their screen yet, so the switch reads off there and cannot be pressed. */}
-          <Row title={t("thisMac.allow")} hint={t(status.supported ? "thisMac.allowHint" : "thisMac.allowHintUnsupported")}>
+          <Row title={t("thisMac.allow")} hint={status.supported ? undefined : t("thisMac.allowHintUnsupported")}>
             <Switch
               label={t("thisMac.allow")}
               on={status.supported && link.allowViewing}
@@ -168,7 +168,6 @@ function Log({ link }: { link: Link }) {
             ))
           )}
         </div>
-        <p className="s-section-hint">{t("log.subtitle")}</p>
       </section>
     </main>
   );
@@ -196,7 +195,7 @@ function Claude() {
       <section className="s-section">
         <h2 className="s-section-title">{t("claude.connect")}</h2>
         <div className="s-card">
-          <Row title={t(state.registered ? "claude.connected" : "claude.notConnected")} hint={t(state.registered ? "claude.connectHint" : "claude.copyHint")}>
+          <Row title={t(state.registered ? "claude.connected" : "claude.notConnected")} hint={state.registered ? undefined : t("claude.copyHint")}>
             <span className={state.registered ? "s-permission on" : "s-permission"}>
               <span className="s-permission-dot" aria-hidden />
             </span>
@@ -224,7 +223,6 @@ function Claude() {
             ))
           )}
         </div>
-        <p className="s-section-hint">{t("claude.appsHint")}</p>
       </section>
       <section className="s-section">
         <h2 className="s-section-title">{t("claude.doneTitle")}</h2>
@@ -281,17 +279,17 @@ function General() {
       <section className="s-section">
         <h2 className="s-section-title">{t("general.section")}</h2>
         <div className="s-card">
-          <Row title={t("menu.openAtLogin")} hint={t("general.openAtLoginHint")}>
+          <Row title={t("menu.openAtLogin")}>
             <Switch label={t("menu.openAtLogin")} on={!!state?.openAtLogin} onChange={() => run("login")} />
           </Row>
           <Separator />
-          <Row title={t("menu.autoUpdate")} hint={t("general.autoUpdateHint")}>
+          <Row title={t("menu.autoUpdate")}>
             <Switch label={t("menu.autoUpdate")} on={!!state?.autoUpdate} onChange={() => run("autoUpdate")} />
           </Row>
           {state?.canHideIcon && (
             <>
               <Separator />
-              <Row title={t("general.trayIcon")} hint={t("general.trayIconHint")}>
+              <Row title={t("general.trayIcon")}>
                 <Switch label={t("general.trayIcon")} on={state.trayIcon} onChange={() => (state.trayIcon ? setAsking(true) : run("trayIcon"))} />
               </Row>
             </>
@@ -350,7 +348,7 @@ function Nickname({ link, onLink }: { link: Link; onLink: (link: Link) => void }
       <div className="s-row-line">
         <div className="s-row-text">
           <span className="s-row-title">{t("account.nickname")}</span>
-          <span className={note ? "s-row-hint ra-error" : "s-row-hint"}>{note ?? t("account.nicknameHint")}</span>
+          {note && <span className="s-row-hint ra-error">{note}</span>}
         </div>
         <div className="s-row-space" />
         <div className="s-row-control">
@@ -419,7 +417,7 @@ function Account({ link, onLink }: { link: Link; onLink: (link: Link) => void })
               <div className="s-row-line">
                 <img className="s-account-panda" src={pandaSignIn} alt="" draggable={false} />
                 <div className="s-row-text">
-                  <span className="s-row-title">{t("account.intro")}</span>
+                  <span className="s-row-title">{t("account.emptyTitle")}</span>
                 </div>
                 <div className="s-row-space" />
                 <div className="s-row-control">
@@ -431,7 +429,6 @@ function Account({ link, onLink }: { link: Link; onLink: (link: Link) => void })
             </div>
           )}
         </div>
-        {link.account && <p className="s-section-hint">{t("account.intro")}</p>}
       </section>
       {signingIn && <SignInSheet lang={locale} signIn={signIn} sendCode={sendCode} resetPassword={resetPassword} onClose={closeSignIn} />}
     </main>

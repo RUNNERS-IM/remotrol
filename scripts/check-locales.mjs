@@ -13,7 +13,7 @@ const load = (file) => JSON.parse(readFileSync(join(dir, file), "utf8"));
 const slots = (text) => [...new Set(String(text).match(/\{\{\s*\w+\s*\}\}/g) ?? [])].sort().join(" ");
 
 // The keys that change with a number, and the smallest number each can show.
-const plurals = { "grid.subtitle": 0, "account.online": 0, "grid.monitors": 2 };
+const plurals = { "account.online": 0, "grid.monitors": 2 };
 const categories = (locale, from) => {
   const rules = new Intl.PluralRules(locale);
   const found = new Set();

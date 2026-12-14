@@ -31,7 +31,7 @@ const plurals = new Intl.PluralRules(locale);
 
 /**
  * Looks up `key` and fills `{{name}}` slots; a key this language lacks reads in English, never as the bare key.
- * A numeric `count` first tries the plural form `<key>.<category>` (`grid.subtitle.few`); the plain key is the `other` form.
+ * A numeric `count` first tries the plural form `<key>.<category>` (`account.online.few`); the plain key is the `other` form.
  */
 export function t(key: Key, args: Record<string, string | number> = {}): string {
   const form = typeof args.count === "number" ? `${key}.${plurals.select(args.count)}` : key;
@@ -44,9 +44,9 @@ export function t(key: Key, args: Record<string, string | number> = {}): string 
 
 /** "RUNNERS Mac Studio · Remote Off · Screen Recording Needed": the computer, the state and, while off, why. */
 export function statusText(state: "off" | "waiting" | "viewing", reason: "platform" | "screenRecording" | "signedOut" | null): string {
-  const parts = [t(`status.${state}`)];
-  if (reason) parts.push(t(`status.reason.${reason}`));
-  return parts.join(" · ");
+  // A reason means sharing is off, so the reason alone says both and fits the one-line menu head.
+  if (reason) return t(`status.reason.${reason}`);
+  return t(`status.${state}`);
 }
 
 /** How long ago, in the window's language ("3 hours ago"), for a computer that is off now. */
