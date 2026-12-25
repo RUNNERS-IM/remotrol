@@ -269,7 +269,6 @@ async function hostRequest(peerId: string, method: string, params: Record<string
       const text = String(params.text ?? "");
       if (FAKE_INPUT) {
         fakeClipboard = text;
-        console.log("clipboard set:", text);
       } else clipboard.writeText(text);
       note(peer.name, "paste", by);
       return "sent";
