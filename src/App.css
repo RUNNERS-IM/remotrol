@@ -44,6 +44,10 @@ body,
   cursor: default;
 }
 
+.rm-panel {
+  --rm-separator: transparent;
+}
+
 /* Why: greyed like a native menu's disabled line; Windows and Linux cannot share their screen yet. */
 .panel-off {
   color: var(--rm-text-secondary);
