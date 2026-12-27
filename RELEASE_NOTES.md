@@ -1,9 +1,7 @@
 ## 한국어
 
-- 로그인 창을 간단하게 줄였습니다. 위쪽 소개 줄을 뺐습니다.
-- 독일어 · 네덜란드어 화면의 글을 존댓말로 맞췄습니다.
+- 메뉴 막대 창에서 로그인 · 설정 둘레의 가로줄을 빼고 여백으로 나눴습니다.
 
 ## English
 
-- Simplified the sign-in window by removing the intro line at the top.
-- German and Dutch text now uses the formal form of address throughout.
+- The menu bar window now uses space instead of lines around sign-in and Settings.
