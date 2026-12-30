@@ -1,9 +1,7 @@
 ## 한국어
 
-- 로그인 창을 간단하게 줄였습니다. 위쪽 소개 줄을 뺐습니다.
-- 독일어 · 네덜란드어 화면의 글을 존댓말로 맞췄습니다.
+- 로그인 창 · 계정 메뉴 · 빈 목록에 나오는 판다 그림을 RUNNERS 앱 모두 같은 새 그림으로 바꿨습니다.
 
 ## English
 
-- Simplified the sign-in window by removing the intro line at the top.
-- German and Dutch text now uses the formal form of address throughout.
+- The panda pictures in the sign-in window, account menu and empty lists now use the same new artwork across RUNNERS apps.
