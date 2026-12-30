@@ -1,7 +1,7 @@
 ## 한국어
 
-- 메뉴 막대 창에서 로그인 · 설정 둘레의 가로줄을 빼고 여백으로 나눴습니다.
+- 로그인 안내 · 컴퓨터가 없을 때 · 계정 화면에 나오는 판다 그림을 RUNNERS 앱 모두 같은 새 그림으로 바꿨습니다.
 
 ## English
 
-- The menu bar window now uses space instead of lines around sign-in and Settings.
+- The panda pictures on the sign-in prompt, the no-computers screen and the account screen now use the same new artwork across RUNNERS apps.
