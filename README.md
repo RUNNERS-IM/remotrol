@@ -33,7 +33,7 @@ Computers signed in to the same RUNNERS account find each other; there is no net
 ## Install
 
 ```sh
-brew install --cask runners-im/tap/remote
+brew install runners-im/tap/remotrol
 ```
 
 Or download the latest `remotrol-macos-arm64.dmg` (Apple silicon) or `remotrol-macos-x64.dmg` (Intel) from [Releases](https://github.com/RUNNERS-IM/remotrol/releases/latest).
