@@ -33,7 +33,7 @@
 ## 설치
 
 ```sh
-brew install --cask runners-im/tap/remote
+brew install runners-im/tap/remotrol
 ```
 
 또는 [Releases](https://github.com/RUNNERS-IM/remotrol/releases/latest) 에서 `remotrol-macos-arm64.dmg`(Apple silicon) · `remotrol-macos-x64.dmg`(Intel) 를 받습니다.
