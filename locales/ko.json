@@ -160,7 +160,7 @@
   "claude.done.key": "{{computer}} · 키 입력",
   "claude.done.text": "{{computer}} · 글자 입력",
   "claude.done.refused": "{{computer}} · 거절됨",
-  "update.done": "{{version}} 로 업데이트했습니다",
+  "update.done": "{{version}}로 업데이트했습니다",
   "update.showNotes": "바뀐 점 보기",
   "update.ok": "확인",
   "account.nickname": "닉네임",
